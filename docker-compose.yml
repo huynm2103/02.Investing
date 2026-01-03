@@ -7,8 +7,13 @@ services:
     container_name: vn30-backend
     ports:
       - "8000:8000"
+    volumes:
+      - ./backend:/app:rw # Hot reload for backend
     environment:
       - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://vn30user:vn30password@db:5432/vn30db
+    depends_on:
+      - db
     restart: unless-stopped
     networks:
       - vn30-network
@@ -21,8 +26,26 @@ services:
     container_name: vn30-frontend
     ports:
       - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html # Hot reload for static files
     depends_on:
       - backend
+    restart: unless-stopped
+    networks:
+      - vn30-network
+
+  # Database Service
+  db:
+    image: postgres:15-alpine
+    container_name: vn30-db
+    environment:
+      - POSTGRES_USER=vn30user
+      - POSTGRES_PASSWORD=vn30password
+      - POSTGRES_DB=vn30db
+    volumes:
+      - vn30-pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
     restart: unless-stopped
     networks:
       - vn30-network
@@ -30,3 +53,6 @@ services:
 networks:
   vn30-network:
     driver: bridge
+
+volumes:
+  vn30-pgdata:

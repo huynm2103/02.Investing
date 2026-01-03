@@ -7,6 +7,7 @@
     <title>VN30 Real-time Sentiment Dashboard</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 
 <body class="dark-theme">
@@ -19,8 +20,14 @@
                 <span class="status-indicator live"></span>
                 <span>Market Open</span>
             </div>
-            <div class="last-updated">
-                Updated: <span id="last-update-time">--:--:--</span>
+            <div class="header-actions" style="display: flex; align-items: center; gap: 15px;">
+                <button id="btn-manual-update" class="filter-btn"
+                    style="padding: 6px 12px; font-size: 0.8rem; background: rgba(59, 130, 246, 0.1); color: var(--accent-color); border: 1px solid var(--accent-color);">
+                    ⟳ Manual Update
+                </button>
+                <div class="last-updated">
+                    Updated: <span id="last-update-time">--:--:--</span>
+                </div>
             </div>
         </header>
 
@@ -103,8 +110,106 @@
                         </div>
                     </div>
 
+                    <!-- Signal History Table -->
+                    <div
+                        style="background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 12px; padding: 16px; margin-bottom: 20px;">
+                        <h4 style="margin: 0 0 10px; color: var(--text-primary);">Signal History (Last 30 times)</h4>
+                        <div class="table-container" style="overflow-x: auto;">
+                            <table class="signal-history-table"
+                                style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                                <thead>
+                                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                                        <th style="text-align: left; padding: 8px; color: var(--text-secondary);">Date
+                                        </th>
+                                        <th style="text-align: center; padding: 8px; color: var(--text-secondary);">
+                                            Signal</th>
+                                        <th style="text-align: center; padding: 8px; color: var(--text-secondary);">
+                                            Conf.</th>
+                                        <th style="text-align: right; padding: 8px; color: var(--text-secondary);">Price
+                                        </th>
+                                        <th style="text-align: right; padding: 8px; color: var(--text-secondary);">Entry
+                                        </th>
+                                        <th style="text-align: right; padding: 8px; color: var(--text-secondary);">
+                                            Target</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="signal-history-body">
+                                    <!-- Rows injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Backtest Performance Card -->
+                    <div class="signal-card-container" style="margin-top: 15px;">
+                        <div class="signal-card backtest-card" style="border-color: rgba(52, 211, 153, 0.3);">
+                            <div class="signal-header" style="justify-content: space-between;">
+                                <h3>Strategy Performance (2Y)</h3>
+                                <button id="btn-run-backtest" class="filter-btn"
+                                    style="padding: 4px 8px; font-size: 0.75rem;">▶ Run Backtest</button>
+                            </div>
+                            <div id="backtest-results" class="hidden">
+                                <!-- Summary Stats -->
+                                <div class="backtest-grid"
+                                    style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px;">
+                                    <div style="text-align: center;">
+                                        <span
+                                            style="display:block; font-size: 0.7rem; color: var(--text-secondary);">Win
+                                            Rate</span>
+                                        <span id="bt-winrate"
+                                            style="font-size: 1rem; font-weight: bold; color: var(--success-color);">--%</span>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <span
+                                            style="display:block; font-size: 0.7rem; color: var(--text-secondary);">Return</span>
+                                        <span id="bt-return" style="font-size: 1rem; font-weight: bold;">--%</span>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <span
+                                            style="display:block; font-size: 0.7rem; color: var(--text-secondary);">Trades</span>
+                                        <span id="bt-trades" style="font-size: 1rem; font-weight: bold;">--</span>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <span
+                                            style="display:block; font-size: 0.7rem; color: var(--text-secondary);">Avg
+                                            Days</span>
+                                        <span id="bt-avgdays" style="font-size: 1rem; font-weight: bold;">--</span>
+                                    </div>
+                                </div>
+                                <!-- Equity Curve Chart -->
+                                <div style="margin-top: 15px; height: 180px;">
+                                    <canvas id="equity-chart"></canvas>
+                                </div>
+                                <!-- Trades Table -->
+                                <div style="margin-top: 15px; max-height: 200px; overflow-y: auto;">
+                                    <table style="width: 100%; font-size: 0.75rem; border-collapse: collapse;">
+                                        <thead style="position: sticky; top: 0; background: var(--bg-card);">
+                                            <tr style="color: var(--text-secondary);">
+                                                <th style="padding: 4px; text-align: left;">#</th>
+                                                <th style="padding: 4px; text-align: left;">Date</th>
+                                                <th style="padding: 4px; text-align: right;">Entry</th>
+                                                <th style="padding: 4px; text-align: right;">Exit</th>
+                                                <th style="padding: 4px; text-align: right;">PnL%</th>
+                                                <th style="padding: 4px; text-align: center;">Result</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="bt-trades-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div id="backtest-loading" class="hidden"
+                                style="text-align: center; padding: 10px; font-style: italic; color: var(--text-secondary);">
+                                Running simulation...
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Technical Indicators Grid (Inside Stock Detail View) -->
                     <div class="indicators-grid">
+                        <div class="indicator-box">
+                            <h4>Trend Strength (ADX)</h4>
+                            <div id="ind-adx" class="ind-value">--</div>
+                            <div class="ind-sub" id="ind-adx-sub">N/A</div>
+                        </div>
                         <div class="indicator-box">
                             <h4>Trend (MA)</h4>
                             <div id="ind-trend" class="ind-value">--</div>
@@ -147,8 +252,6 @@
     <!-- Scripts -->
     <script src="vn30stocks.js"></script>
     <script src="dataService.js"></script>
-    <script src="indicators.js"></script>
-    <script src="signals.js"></script>
     <script src="app.js"></script>
 </body>
 

@@ -1,0 +1,32 @@
+services:
+  # Backend API Service (FastAPI + vnstock)
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: vn30-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - vn30-network
+
+  # Frontend Service (Nginx)
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: vn30-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - vn30-network
+
+networks:
+  vn30-network:
+    driver: bridge

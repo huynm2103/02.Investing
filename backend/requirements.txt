@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+vnstock
+pandas
+requests
+beautifulsoup4
+pytest

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VN30 Real-time Sentiment Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="dark-theme">
+    <div class="app-container">
+        <header class="main-header">
+            <div class="logo">
+                <h1>VN30 <span class="accent">Sentiment</span></h1>
+            </div>
+            <div class="market-status">
+                <span class="status-indicator live"></span>
+                <span>Market Open</span>
+            </div>
+            <div class="last-updated">
+                Updated: <span id="last-update-time">--:--:--</span>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Sidebar / Control Panel -->
+            <aside class="control-panel">
+                <div class="search-box">
+                    <input type="text" id="stock-search" placeholder="Search Symbol (e.g. VCB)...">
+                </div>
+
+                <div class="nav-actions" style="margin-bottom: 20px;">
+                    <button id="btn-market-overview" class="filter-btn active"
+                        style="width: 100%; text-align: center; font-weight: 600; border-color: var(--accent-color); color: var(--accent-color);">
+                        ← Market Overview
+                    </button>
+                </div>
+
+                <div class="filter-group">
+                    <h3>Signal Filter</h3>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn bullish" data-filter="bullish">Bullish</button>
+                        <button class="filter-btn bearish" data-filter="bearish">Bearish</button>
+                    </div>
+                </div>
+
+                <div class="stock-list-container">
+                    <h3>VN30 Stocks</h3>
+                    <ul id="stock-list" class="stock-list">
+                        <!-- List items injected by JS -->
+                        <li class="loading-item">Loading data...</li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <section class="main-content">
+                <!-- Selected Stock Detail -->
+                <div id="stock-detail-view" class="stock-detail-card hidden">
+                    <div class="stock-header">
+                        <div class="stock-title">
+                            <h2 id="detail-symbol">--</h2>
+                            <span id="detail-name" class="stock-name">Loading...</span>
+                        </div>
+                        <div class="stock-price-large">
+                            <span id="detail-price" class="current-price">--</span>
+                            <span id="detail-change" class="change-percent">--%</span>
+                        </div>
+                    </div>
+
+                    <!-- Trading Signal Card -->
+                    <div class="signal-card-container">
+                        <div class="signal-card">
+                            <div class="signal-header">
+                                <h3>AI Signal</h3>
+                                <div id="signal-badge" class="signal-badge neutral">NEUTRAL</div>
+                            </div>
+                            <div class="trust-meter">
+                                <label>Trust Score</label>
+                                <div class="progress-bar">
+                                    <div id="trust-score-bar" class="progress-fill" style="width: 0%"></div>
+                                </div>
+                                <span id="trust-score-value">0%</span>
+                            </div>
+                            <div class="trade-setup">
+                                <span class="label">Entry Strategy</span>
+                                <span id="rec-entry" class="value">--</span>
+                            </div>
+                            <div class="setup-item">
+                                <span class="label">Target</span>
+                                <span id="rec-target" class="value success-text">--</span>
+                                <div id="target-note"
+                                    style="font-size: 0.7rem; color: var(--text-secondary); margin-top:4px;">-- days
+                                </div>
+                            </div>
+                            <div class="setup-item">
+                                <span class="label">Stoploss</span>
+                                <span id="rec-stoploss" class="value danger-text">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technical Indicators Grid (Inside Stock Detail View) -->
+                    <div class="indicators-grid">
+                        <div class="indicator-box">
+                            <h4>Trend (MA)</h4>
+                            <div id="ind-trend" class="ind-value">--</div>
+                            <div class="ind-sub">MA20/50/200</div>
+                        </div>
+                        <div class="indicator-box">
+                            <h4>RSI (14)</h4>
+                            <div id="ind-rsi" class="ind-value">--</div>
+                            <div class="ind-sub">Strength</div>
+                        </div>
+                        <div class="indicator-box">
+                            <h4>MACD</h4>
+                            <div id="ind-macd" class="ind-value">--</div>
+                            <div class="ind-sub">Momentum</div>
+                        </div>
+                        <div class="indicator-box">
+                            <h4>Ichimoku</h4>
+                            <div id="ind-ichimoku" class="ind-value">--</div>
+                            <div class="ind-sub">Cloud Status</div>
+                        </div>
+                        <div class="indicator-box">
+                            <h4>Volume</h4>
+                            <div id="ind-volume" class="ind-value">--</div>
+                            <div class="ind-sub">vs Avg 20d</div>
+                        </div>
+                    </div>
+                </div> <!-- END stock-detail-view -->
+
+                <!-- Market Overview / Top Signals (Visible when no stock selected) -->
+                <div id="market-overview" class="market-overview">
+                    <h2>Top 3 Trading Signals by Trust Score</h2>
+                    <div id="top-signals-grid" class="cards-grid">
+                        <!-- Cards injected by JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="vn30stocks.js"></script>
+    <script src="dataService.js"></script>
+    <script src="indicators.js"></script>
+    <script src="signals.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
